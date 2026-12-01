@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>인천도시농업네트워크 디지털 아카이브 (2007–2026)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans KR', sans-serif; background-color: #f7f9f6; color: #1f2937; }
+    .emerald-grad { background: linear-gradient(135deg, #14532d 0%, #166534 55%, #15803d 100%); }
+    .card-hover { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -8px rgba(20, 83, 45, 0.15); }
+    mark { background-color: #fef08a; color: #14532d; padding: 0 2px; border-radius: 3px; font-weight: 600; }
+    .tab-active { background-color: #14532d; color: #ffffff; font-weight: 700; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-emerald-900/10 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
+        <div class="w-10 h-10 rounded-xl emerald-grad flex items-center justify-center text-white font-extrabold text-lg shadow">🌱</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold text-emerald-950 tracking-tight">인천도시농업네트워크 아카이브</h1>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">2007–2026 통합본</span>
+          </div>
+          <p class="text-xs text-slate-500">호미로 도시를 경작하라 · 전환과 연대의 20년 기록</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-1.5 text-sm">
+        <button onclick="switchTab('home')" id="nav-home" class="px-3.5 py-2 rounded-lg tab-active transition">홈·타임라인</button>
+        <button onclick="switchTab('activities')" id="nav-activities" class="px-3.5 py-2 rounded-lg text-slate-700 hover:bg-emerald-50 transition">부문별 활동</button>
+        <button onclick="switchTab('map')" id="nav-map" class="px-3.5 py-2 rounded-lg text-slate-700 hover:bg-emerald-50 transition">지도·교육통계</button>
+        <button onclick="switchTab('people')" id="nav-people" class="px-3.5 py-2 rounded-lg text-slate-700 hover:bg-emerald-50 transition">공동체·거버넌스</button>
+        <button onclick="switchTab('media')" id="nav-media" class="px-3.5 py-2 rounded-lg text-slate-700 hover:bg-emerald-50 transition">미디어·발간물</button>
+        <button onclick="openAdminModal()" class="ml-1 px-3 py-2 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 text-xs font-bold transition">⚙️ 업데이트·관리</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero + Gemini AI Explorer Bar -->
+  <section class="emerald-grad text-white py-8 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="max-w-3xl mb-5">
+        <p class="text-emerald-200 text-xs font-semibold uppercase tracking-wider mb-1">Incheon Urban Agriculture Network Digital Archive</p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold leading-snug">20년의 텃밭·교육·생태전환 기록을 입체적으로 질문하세요</h2>
+        <p class="text-emerald-100/90 text-sm mt-1.5">2011~2026년 총회자료집, 2014 통합보고서, 공동체텃밭운동 자료집의 정제 데이터가 탑재되어 있습니다.</p>
+      </div>
+
+      <!-- AI Search Input -->
+      <div class="bg-white rounded-2xl p-2 shadow-xl flex flex-col sm:flex-row gap-2">
+        <input id="aiQueryInput" type="text"
+          placeholder="예: 연도별 정회원과 유튜브·온라인 회원 추이를 차트로 보여줘 / 공동체텃밭들의 역사와 역대 텃밭지기를 비교해줘"
+          class="flex-1 px-4 py-3 text-slate-800 text-sm sm:text-base rounded-xl focus:outline-none"
+          onkeydown="if(event.key==='Enter') runAiExplorer()" />
+        <button onclick="runAiExplorer()" id="aiSubmitBtn"
+          class="px-6 py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm flex items-center justify-center gap-2 transition shrink-0">
+          <span>✨ Gemini 입체 분석</span>
+        </button>
+      </div>
+
+      <!-- Quick Prompt Chips -->
+      <div class="flex flex-wrap items-center gap-2 mt-3 text-xs">
+        <span class="text-emerald-200 font-medium">추천 질문:</span>
+        <button onclick="quickAsk('연도별 정회원과 유튜브·온라인 회원수 성장 추이를 보여줘')" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 transition">📈 연도별 회원·유튜브 성장 추이</button>
+        <button onclick="quickAsk('여우재, 서창, 도림, 만수마을이음텃밭의 역사와 특징을 비교해줘')" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 transition">🌾 주요 공동체텃밭 변천사 비교</button>
+        <button onclick="quickAsk('연도별 결산·예산 규모와 재정 자립 노력을 정리해줘')" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 transition">💰 연도별 재정·후원 요약 추이</button>
+        <button onclick="quickAsk('인천 행정구별 영유아·학교 텃밭교육 현황과 누적 참여 통계를 알려줘')" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 transition">🏫 구별 텃밭교육·흙놀이 성과</button>
+        <button onclick="quickAsk('종이소식지 호미랑 울이랑에서 온라인 뉴스레터로 전환된 과정을 알려줘')" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 transition">📰 소식지·미디어 디지털 전환사</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dynamic AI Result Panel (Hidden until queried) -->
+  <section id="aiResultSection" class="hidden max-w-7xl mx-auto w-full px-4 sm:px-6 mt-6">
+    <div class="bg-white rounded-2xl border-2 border-emerald-700/20 shadow-lg p-5 sm:p-6">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="aiModeBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-bold">Gemini AI 분석 리포트</span>
+            <span id="aiQueryEcho" class="text-xs text-slate-500"></span>
+          </div>
+          <h3 id="aiHeadline" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1.5">분석 중입니다...</h3>
+        </div>
+        <button onclick="document.getElementById('aiResultSection').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-sm px-2 py-1">닫기 ✕</button>
+      </div>
+
+      <p id="aiSummary" class="text-sm sm:text-base text-slate-700 leading-relaxed mt-4"></p>
+
+      <!-- Dynamic Chart + Table Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-5">
+        <div id="aiChartWrap" class="hidden bg-slate-50 rounded-xl p-4 border border-slate-200/70">
+          <h4 id="aiChartTitle" class="text-sm font-bold text-slate-800 mb-3"></h4>
+          <div class="relative h-64">
+            <canvas id="aiDynamicCanvas"></canvas>
+          </div>
+        </div>
+        <div id="aiTableWrap" class="hidden overflow-x-auto bg-slate-50 rounded-xl p-4 border border-slate-200/70">
+          <h4 class="text-sm font-bold text-slate-800 mb-3">핵심 비교 데이터 표</h4>
+          <table class="w-full text-xs sm:text-sm text-left border-collapse" id="aiDynamicTable"></table>
+        </div>
+      </div>
+
+      <!-- Dynamic Timeline -->
+      <div id="aiTimelineWrap" class="hidden mt-5 pt-4 border-t border-slate-100">
+        <h4 class="text-sm font-bold text-slate-800 mb-3">연도별 주요 흐름</h4>
+        <div id="aiDynamicTimeline" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Follow-up Chips -->
+      <div id="aiFollowUpWrap" class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold text-emerald-800">이어서 탐색하기:</span>
+        <div id="aiFollowUpChips" class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 flex-1 space-y-8">
+
+    <!-- TAB 1: HOME & TIMELINE -->
+    <div id="tab-home" class="space-y-8">
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">창립 및 법인화</p>
+          <p class="text-2xl font-extrabold text-emerald-900 mt-1">2007. 05. 10.</p>
+          <p class="text-xs text-slate-600 mt-1">2017.05 사단법인 전환 · 20주년 준비</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">정기회비 정회원 / 온라인회원</p>
+          <p class="text-2xl font-extrabold text-emerald-900 mt-1">415명 <span class="text-sm font-semibold text-slate-500">/ 18,077명</span></p>
+          <p class="text-xs text-slate-600 mt-1">2026.02 총회 보고 기준 (카페·유튜브·SNS)</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">생태텃밭교실 누적 참여</p>
+          <p class="text-2xl font-extrabold text-emerald-900 mt-1">711,781명</p>
+          <p class="text-xs text-slate-600 mt-1">2010년 이후 실인원 61,204명 (2024 팜플렛)</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">재정 건전성 요약 (2025 결산)</p>
+          <p class="text-2xl font-extrabold text-emerald-900 mt-1">5.78억 원</p>
+          <p class="text-xs text-slate-600 mt-1">목표 대비 117.1% 달성 · 이월금 2,476만 원</p>
+        </div>
+      </div>
+
+      <!-- Interactive Era Timeline Slider -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">연도별 정기총회 슬로건 & 핵심 전환점 (2007–2026)</h3>
+            <p class="text-xs text-slate-500">연도 버튼을 클릭하면 해당 연도의 총회 기록, 회원·재정 요약, 대표 사업을 볼 수 있습니다.</p>
+          </div>
+          <span id="selectedYearBadge" class="px-3 py-1 rounded-full bg-emerald-900 text-white text-xs font-bold">2026년</span>
+        </div>
+
+        <div id="yearButtonsWrap" class="flex flex-wrap gap-1.5 mb-5"></div>
+
+        <div id="yearDetailCard" class="bg-emerald-50/60 border border-emerald-900/15 rounded-xl p-5"></div>
+      </div>
+
+      <!-- Overview Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+          <h3 class="text-base font-extrabold text-slate-900 mb-1">정회원 및 유튜브·뉴스레터 성장 추이</h3>
+          <p class="text-xs text-slate-500 mb-4">총회자료집 수록 공식 지표 기준 (2011~2026)</p>
+          <div class="h-64"><canvas id="homeMemberChart"></canvas></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+          <h3 class="text-base font-extrabold text-slate-900 mb-1">연도별 재정 결산·예산 총액 요약 (단위: 만 원)</h3>
+          <p class="text-xs text-slate-500 mb-4">세부 계좌·급여 내역을 제외한 공개용 총괄 결산·예산 지표</p>
+          <div class="h-64"><canvas id="homeFinanceChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: ACTIVITIES ARCHIVE -->
+    <div id="tab-activities" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+        <div class="flex flex-col md:flex-row gap-3 justify-between">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">부문별 활동 통합 검색실</h3>
+            <p class="text-xs text-slate-500">2011~2026년 총회자료집 및 2014 통합실적보고서, 공동체텃밭운동 자료집 수록 핵심 활동</p>
+          </div>
+          <input id="actKeyword" type="text" oninput="renderActivities()" placeholder="활동명·텃밭·키워드 검색 (예: 퇴비, 생태뒷간, 시농제, 실태조사)"
+            class="px-4 py-2 border border-slate-300 rounded-xl text-sm w-full md:w-80 focus:outline-none focus:border-emerald-700" />
+        </div>
+
+        <div class="flex flex-wrap gap-2 items-center text-xs">
+          <span class="font-bold text-slate-600">부문 필터:</span>
+          <button onclick="setActCat('전체')" data-cat="전체" class="act-cat-btn px-3 py-1.5 rounded-lg bg-emerald-800 text-white font-bold">전체</button>
+          <button onclick="setActCat('공동체텃밭')" data-cat="공동체텃밭" class="act-cat-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">공동체텃밭</button>
+          <button onclick="setActCat('교육·흙놀이')" data-cat="교육·흙놀이" class="act-cat-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">교육·흙놀이</button>
+          <button onclick="setActCat('토종·자원순환')" data-cat="토종·자원순환" class="act-cat-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">토종·자원순환</button>
+          <button onclick="setActCat('생태전환·지부')" data-cat="생태전환·지부" class="act-cat-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">생태전환·지부</button>
+          <button onclick="setActCat('소모임·연대')" data-cat="소모임·연대" class="act-cat-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">소모임·연대</button>
+        </div>
+      </div>
+
+      <div class="text-xs text-slate-500 font-medium" id="actCountLabel"></div>
+      <div id="activitiesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+
+    <!-- TAB 3: MAP & EDUCATION STATS -->
+    <div id="tab-map" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">인천 행정구역별 공동체텃밭 & 교육텃밭 탐색기</h3>
+            <p class="text-xs text-slate-500">2025~2026 교육활동 성과표(영유아 88개원 53,069명 · 성인/단기 기후수업 42건 11,044명) 및 주요 텃밭 분포</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="mapDistrictSelect" onchange="renderEduExplorer()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+              <option value="전체">전체 행정구역</option>
+              <option value="남동구">남동구</option>
+              <option value="부평구">부평구</option>
+              <option value="연수구">연수구</option>
+              <option value="서구">서구</option>
+              <option value="계양구">계양구</option>
+              <option value="미추홀구">미추홀구</option>
+              <option value="중구·강화·타지역">중구·강화·타지역</option>
+            </select>
+            <select id="mapTypeSelect" onchange="renderEduExplorer()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+              <option value="전체">전체 텃밭형태</option>
+              <option value="공동체텃밭">공동체텃밭</option>
+              <option value="틀밭">틀밭</option>
+              <option value="상자">상자텃밭</option>
+              <option value="노지">노지텃밭</option>
+              <option value="옥상">옥상텃밭</option>
+              <option value="기후·단기수업">기후·단기수업</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- District Quick Buttons -->
+        <div id="districtTiles" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 mb-6"></div>
+
+        <!-- Filtered Summary Bar -->
+        <div id="eduSummaryBar" class="bg-emerald-900 text-white rounded-xl p-4 grid grid-cols-3 gap-4 text-center mb-5"></div>
+
+        <!-- Filtered Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="p-3">구분</th>
+                <th class="p-3">현장·기관명</th>
+                <th class="p-3">행정구역</th>
+                <th class="p-3">텃밭형태</th>
+                <th class="p-3 text-right">면적(㎡)</th>
+                <th class="p-3 text-right">연인원(명)</th>
+                <th class="p-3">비고·운영특징</th>
+              </tr>
+            </thead>
+            <tbody id="eduTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: PEOPLE, CLUBS & GOVERNANCE -->
+    <div id="tab-people" class="hidden space-y-6">
+      <!-- Community Gardens Lineage -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+        <h3 class="text-lg font-extrabold text-slate-900 mb-1">공동체텃밭 계보 및 역대 텃밭지기 (공동체텃밭운동 자료집 기준)</h3>
+        <p class="text-xs text-slate-500 mb-4">화학비료·화학농약·비닐멀칭 없는 3무(無) 원칙과 월 1회 공동체모임 전통</p>
+        <div id="gardenLineageGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Clubs & Reading Archive -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+          <h3 class="text-base font-extrabold text-slate-900 mb-3">회원 소모임 & 부문 활동가 그룹</h3>
+          <div id="clubsList" class="space-y-3"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+          <h3 class="text-base font-extrabold text-slate-900 mb-1">독서모임 『주경야독』 주요 선정 도서 아카이브</h3>
+          <p class="text-xs text-slate-500 mb-3">2014년 『침묵의 봄』부터 2025년 『태백산맥』 문학탐방까지 이어진 학습 기록</p>
+          <div id="booksList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Governance & Privacy Policy Notice -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-base font-extrabold text-slate-900">거버넌스 체계 및 개인정보 비식별화 원칙</h3>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">개인정보취급방침 준수 (2016.01.22 시행)</span>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed mb-4">
+          본 디지털 아카이브는 총회 자료집 및 정관에 공식 등재된 <strong>역대 대표·이사·감사·운영위원·지부대표·사무처 직책자</strong>만 실명을 표기하며,
+          일반 회원·수상자·기자단·서기·모임 참석자는 <code>홍○숙</code>, <code>김○분</code> 형태로 비식별화하여 보호합니다.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+            <p class="font-bold text-emerald-900 mb-1.5">역대 대표 및 이사회·감사 (공시)</p>
+            <p class="text-slate-700 leading-relaxed">초대대표 김진덕 · 대표 김충기 | 역대 이사: 김보혜, 방제식, 이은자, 이종범, 고민희, 유형민, 전경순, 황강화 | 감사: 고정임, 이대원, 권미정, 김성수</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+            <p class="font-bold text-emerald-900 mb-1.5">지역 지부 및 사무처 (공시 직책자)</p>
+            <p class="text-slate-700 leading-relaxed">부평도시농업네트워크(2017 창립) · 남동도시농업네트워크(2018 창립) · 미추홀구네트워크(2019 창립) | 역대 사무처 직책자: 김진선, 신영옥, 임진실, 성현영, 전강희</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+            <p class="font-bold text-emerald-900 mb-1.5">시상 및 활동가 기록 (마스킹 적용)</p>
+            <p class="text-slate-700 leading-relaxed">10년 활동가상(김○분 등), 올해의 회원상(나○훈, 문○분, 이○경, 황○순, 박○미, 강○숙, 권○남, 장○경 등), 뉴스레터 기자단(홍○숙, 김○얼, 이○진, 석○영)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: MEDIA & PUBLICATIONS HUB -->
+    <div id="tab-media" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+        <h3 class="text-lg font-extrabold text-slate-900 mb-1">미디어 & 발간물 통합 허브</h3>
+        <p class="text-xs text-slate-500 mb-5">자료집 본문 속에 흩어져 있던 유튜브 인기 강의, 소식지, 단행본·성과자료집, 공식 채널 링크 모음</p>
+        <div id="mediaGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Admin / Annual Update Modal -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">⚙️ 연간 업데이트 & 마스킹·API 관리 도구</h3>
+        <button onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+
+      <!-- 1. Google Sheet CSV Live Sync -->
+      <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+        <h4 class="text-sm font-bold text-emerald-950">1. 구글 스프레드시트(CSV) 실시간 연동</h4>
+        <p class="text-xs text-slate-600">매년 2월 정기총회 후 구글 시트에서 [파일 → 공유 → 웹에 게시 → CSV] 링크를 붙여넣으면 코드 수정 없이 새 활동이 즉시 반영됩니다.</p>
+        <div class="flex gap-2">
+          <input id="csvUrlInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"
+            class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+          <button onclick="syncGoogleSheetCsv()" class="px-4 py-2 rounded-lg bg-emerald-800 text-white text-xs font-bold">연동하기</button>
+        </div>
+        <button onclick="downloadCsvTemplate()" class="text-xs text-emerald-800 underline font-semibold">📥 표준 활동 업데이트 CSV 양식 다운로드</button>
+      </div>
+
+      <!-- 2. Candidate-based Safe Name Masking Helper -->
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+        <h4 class="text-sm font-bold text-slate-900">2. 회의록·자료집 일반 회원 실명 마스킹 도우미 (오탐 방지형)</h4>
+        <p class="text-xs text-slate-600">문장을 넣으면 공시 임원·일반 명사를 제외한 인명 후보만 추출합니다. 마스킹할 이름만 클릭해 안전하게 변환하세요.</p>
+        <textarea id="maskInputText" rows="3" class="w-full p-2.5 rounded-lg border border-slate-300 text-xs"
+          placeholder="예: 김충기 대표가 개회를 선언하고 서기에 노지훈 회원을 임명하다. 올해의 회원상은 나재훈 회원이 수상하였다."></textarea>
+        <button onclick="detectNameCandidates()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">인명 후보 추출하기</button>
+        <div id="maskCandidatesWrap" class="flex flex-wrap gap-1.5 pt-1"></div>
+        <div id="maskResultBox" class="hidden p-2.5 rounded-lg bg-white border border-emerald-300 text-xs text-slate-800"></div>
+      </div>
+
+      <!-- 3. Optional Local Test API Key -->
+      <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
+        <h4 class="text-sm font-bold text-amber-950">3. 로컬 PC 테스트용 Gemini API 키 (선택 사항)</h4>
+        <p class="text-xs text-slate-600">Vercel에 배포하면 서버의 <code>/api/gemini</code>가 자동 작동하므로 입력할 필요가 없습니다. 내 PC에서 파일만 열어 AI 호출을 직접 테스트할 때만 임시로 입력하세요(저장되지 않음).</p>
+        <input id="localApiKeyInput" type="password" placeholder="AIzaSy... (비워두면 서버리스 엔드포인트 또는 내장 분석 엔진 자동 사용)"
+          class="w-full px-3 py-2 rounded-lg border border-amber-300 text-xs bg-white" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-300 text-xs py-8 px-4 sm:px-6 mt-12">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between gap-4">
+      <div class="space-y-1">
+        <p class="text-white font-bold text-sm">사단법인 인천도시농업네트워크 (도시농업지원센터 · 전문인력양성기관)</p>
+        <p>설립일: 2007년 5월 10일 | 사단법인 설립일: 2017년 5월 22일</p>
+        <p>주소: 인천광역시 남동구 성리로35번길 20-1, 3층 | 전화: 032-201-4549 | 팩스: 032-423-4549 | 이메일: office@dosinong.net</p>
+      </div>
+      <div class="flex flex-wrap gap-3 items-start">
+        <a href="https://all.dosinong.net" target="_blank" class="hover:text-emerald-400 underline">공식 홈페이지</a>
+        <a href="https://blog.dosinong.net" target="_blank" class="hover:text-emerald-400 underline">공식 블로그</a>
+        <a href="https://cafe.naver.com/dosinongup" target="_blank" class="hover:text-emerald-400 underline">네이버 카페</a>
+        <a href="https://www.youtube.com/@dosinong" target="_blank" class="hover:text-emerald-400 underline">유튜브 채널</a>
+        <a href="https://cityfarmer.stibee.com" target="_blank" class="hover:text-emerald-400 underline">도시농부 소식(뉴스레터)</a>
+      </div>
+    </div>
+  </footer>
+
+<script>
+// ============================================================================
+// 1. MASTER ARCHIVE DATASET (2007-2026 통합 정제본, 전국협 제외, 비식별화 완료)
+// ============================================================================
+const YEARS_DATA = [
+  {
+    year: "2007–2010",
+    slogan: "창립과 풀뿌리 유기순환 도시농업의 씨앗",
+    meeting: "2007.05.10 창립 / 2009.03.16 비영리민간단체 등록 / 2010.11 사무실 개소",
+    members: 70, online: 1200, youtube: 0, newsletter: 0, budgetManwon: 4500,
+    financeNote: "회비 및 풀뿌리 공모사업 기반 초기 운영",
+    highlights: [
+      "2008.03 십정동 열우물텃밭(250평, 6가구+실습밭) 첫 공동체텃밭 시작 및 지렁이상자 보급",
+      "2008·2009 연속 인천풀뿌리시민운동상 수상 및 일본 도시농업 견학",
+      "2009.02 제1기 인천도시농부학교 개강 (수료생 중심 열우물텃밭 20구좌 확대)",
+      "2010.03 농지 수용으로 가좌동 이전 및 '여우재텃밭' 명칭 변경"
+    ]
+  },
+  {
+    year: "2011",
+    slogan: "사회적기업 준비와 공동체 문화 확산",
+    meeting: "2011.10.27 제2차 임시총회 (교육실) / 2011.12.02 송년회",
+    members: 89, online: 2400, youtube: 0, newsletter: 0, budgetManwon: 7200,
+    financeNote: "사업단 '텃밭' 출범을 위한 회원 출자금 조성",
+    highlights: [
+      "2011.01 쿠바 유기농 도시농업 현장 견학 및 2차 임시총회 '사회적기업을 준비하며' 보고",
+      "정관 개정 및 감사 선출, 인천풀뿌리시민운동상 '성장과나눔상' 수상",
+      "여우재텃밭 50구획 확대 모집 및 송년 '김장왕 선발대회' 개최"
+    ]
+  },
+  {
+    year: "2012",
+    slogan: "1인 1텃밭 가꾸기 · 예비사회적기업 출범",
+    meeting: "2012.02.08 오후 7시 / 부평구청 5층 중회의실",
+    members: 125, online: 3500, youtube: 0, newsletter: 0, budgetManwon: 9500,
+    financeNote: "2012년 수입예산 9,500만 원 편성 · 일자리지원 5명 채용",
+    highlights: [
+      "사업단 '텃밭' 인천형 예비사회적기업 지정 (2012.04)",
+      "인천시 보조금 공공 상자텃밭 650개·한평텃밭 40개 기관(경로당·학교·복지관 등 34곳+) 보급",
+      "남동구 서창텃밭 첫 개설 및 농림수산식품부장관상 수상(녹색성장·도시농업 활성화)"
+    ]
+  },
+  {
+    year: "2013",
+    slogan: "생태적 자원순환, 농(農)주권, 공동체",
+    meeting: "2013.01.25 오후 7시 / 인천사회복지회관 5층 교육실",
+    members: 153, online: 4300, youtube: 0, newsletter: 300, budgetManwon: 12800,
+    financeNote: "회원 회비 및 텃밭보급·교육사업 확대",
+    highlights: [
+      "공동체텃밭 3곳 체제: 여우재(40구좌), 살리고(22구좌), 서창텃밭 본격화",
+      "분기 종이소식지 『호미랑 울이랑』 편집팀·집필진 체계 구축(네트워크人, 야생초 요리 등)",
+      "생태텃밭 강사단 월례 연구모임·공동교안 제작 체계 수립"
+    ]
+  },
+  {
+    year: "2014",
+    slogan: "회원의 참여로 활력있는 단체! 실천으로 다져지는 공동체!",
+    meeting: "2014.02.06 오후 7시 / 인천도시농업네트워크 교육실",
+    members: 164, online: 5100, youtube: 0, newsletter: 350, budgetManwon: 20116,
+    financeNote: "4대 예산사업 총집행액 2억 116만 원 (국비 지원센터 9,000만 원 포함)",
+    highlights: [
+      "인천시 전문인력양성기관(2월)·남동구 및 국비 도시농업지원센터(4월) 지정 원년 (9개 과정 614명 수료, 만족도 4.55/5)",
+      "인천 최초 '남동구 주말농장 43곳 실태조사'(38곳 152,129㎡ 확인) 및 인천도시농업시민협의회 창립(4.10)",
+      "도림공동체텃밭 개장·폐목재 활용 생태뒷간 건립·제1회 텃밭영화제(8.30) 개최",
+      "월례 회원모임 「밥심」 시작, 강사단 명칭 「흙놀이」 개편, 농림축산식품부장관상 수상"
+    ]
+  },
+  {
+    year: "2015",
+    slogan: "회원들의 활동과 성장을 통해 단체를 함께 키워간다",
+    meeting: "2015.01.30 오후 7시 / 인천도시농업네트워크 교육실 (참석 32명)",
+    members: 185, online: 5900, youtube: 0, newsletter: 2850, budgetManwon: 21500,
+    financeNote: "월례 운영위원회 정착 및 지원센터·양성기관 사업 수행",
+    highlights: [
+      "독서소모임 『주경야독』 월 1권 총 11권 토론 정례화 및 도시양봉 모임 도심 옥상 이전 준비",
+      "도시농업 월례강좌(6회 199명)·체험특강(6회 139명) 및 서창농장 '얘들아 텃밭가자'(608명)",
+      "제1회 인천도시농부시민축제(9월), 가천길병원 완화의료병동 치유텃밭, 이메일 뉴스레터 준비호(1~5호, 14,280건) 발송"
+    ]
+  },
+  {
+    year: "2016",
+    slogan: "호미로 도시를 경작하라",
+    meeting: "2016.01.28 오후 7시 / 인천도시농업네트워크 교육실",
+    members: 210, online: 6800, youtube: 0, newsletter: 3150, budgetManwon: 24000,
+    financeNote: "창립 10주년 및 사단법인 전환 준비 체계 가동",
+    highlights: [
+      "창립 10주년 준비 '다음10년 특별위원회' 구성 및 청소년봉사단 '흙과 더불어 이웃과 함께' 발족",
+      "핸드북 『텃밭에서 일년살이』 3,000부 제작·보급, 연간 이메일 뉴스레터 총 54,062건 발송",
+      "부평미군기지(캠프마켓) 반환부지 도시농업공원 가능성 시민토론회 개최 및 풀뿌리희망상 수상"
+    ]
+  },
+  {
+    year: "2017",
+    slogan: "10년의 힘으로 마을로 공동체로!",
+    meeting: "2017.02.09 오후 7시 / 인천도시농업네트워크",
+    members: 245, online: 7600, youtube: 80, newsletter: 3500, budgetManwon: 28500,
+    financeNote: "사단법인 설립 등기 완료로 공익법인 회계·공모 기반 확립",
+    highlights: [
+      "2017.05.22 사단법인 인천도시농업네트워크 공식 설립 인가 및 등기",
+      "첫 구별 지역조직 '부평도시농업네트워크(부평지부)' 창립 및 인천대공원 반디논 토종벼 연계",
+      "창립 10주년 기념행사·정책심포지엄(8월) 및 북미 도시농업 견학(시애틀·밴쿠버·샌프란시스코)"
+    ]
+  },
+  {
+    year: "2018",
+    slogan: "다음10년을 위한 발돋움 · 지역과 함께 이웃과 함께",
+    meeting: "2018.01.26 오후 7시 / 부평아트센터 2층 세미나실",
+    members: 290, online: 8900, youtube: 196, newsletter: 3900, budgetManwon: 35200,
+    financeNote: "2018 결산 총액 3억 5,200만 원 (후원·회비 9,080만 원)",
+    highlights: [
+      "남동도시농업네트워크(남동지부) 창립 및 미추홀구 도시농업지원센터 수탁기관 선정",
+      "농식품부 학교텃밭 체험프로그램 시범사업(5개교 도시농업관리사 파견) 및 성과자료집 발간",
+      "여우재텃밭 부평구 십정동(산99-1) 3차 이전 및 부영텃밭 토종채종포 20종 운영"
+    ]
+  },
+  {
+    year: "2019",
+    slogan: "도시가 우리의 텃밭이다!",
+    meeting: "2019.01.29 오후 7시 / 천주교 인천교구 노동사목 3층",
+    members: 350, online: 9800, youtube: 392, newsletter: 4300, budgetManwon: 43516,
+    financeNote: "2019 결산 총액 4억 3,516만 원 (예산 대비 148.5% 달성, 이월금 3,411만 원)",
+    highlights: [
+      "총회 3부 토종쌀 3종 밥·자광도 전통주·상리단호박 시루떡 테이스팅 및 현장 QR투표 도입",
+      "미추홀구도시농업지원센터 위탁운영 개시 및 미추홀도시농업네트워크 창립(햇골텃밭)",
+      "제1회 도림텃밭 그림대회, 921 기후위기비상행동 동참, 농정원 학교텃밭 보고대회 우수상"
+    ]
+  },
+  {
+    year: "2020",
+    slogan: "기후위기 비상행동과 팬데믹 속 생태공동체 지킴",
+    meeting: "2020.02 정기총회 / 연중 비대면·소규모 전환 운영",
+    members: 398, online: 10800, youtube: 710, newsletter: 4600, budgetManwon: 53789,
+    financeNote: "2020 결산 총액 5억 3,789만 원 (회비·후원 1억 1,718만 원, 이월금 4,004만 원)",
+    highlights: [
+      "교육활동가 『흙놀이』 10주년 기념행사 및 4개 분과 연구자료집 발간",
+      "연수구 석산힐링텃밭 수탁, 거북이 치유텃밭 선정, 학교텃밭 우수운영기관 농식품부장관상",
+      "씨앗이음 토종작물 사진전(45점)·토종요리모임, 스배자 만수르(만수마을이음텃밭) 시농제 개최"
+    ]
+  },
+  {
+    year: "2021",
+    slogan: "공동체텃밭·미래세대와 함께 생태전환운동으로!",
+    meeting: "2021.02.19 오후 7시 / 온라인(구글미트) 및 온라인 사전투표",
+    members: 419, online: 12300, youtube: 1879, newsletter: 4850, budgetManwon: 46500,
+    financeNote: "CMS 정회원 419명 돌파 · 비대면 교육 콘텐츠 및 직거래 확장",
+    highlights: [
+      "사상 첫 전면 온라인 정기총회 사이트 개설 및 사전투표 도입",
+      "인천형 공동체 '이음텃밭' 시작 및 유튜브 '호밀 지력살리기·마른풀 멀칭' 영상 전국적 흥행",
+      "인천-철원 도농교류 통일논 손모내기·벼베기 및 정기·번외 친환경 농산물 직거래 7회 운영"
+    ]
+  },
+  {
+    year: "2022",
+    slogan: "지구를 살리는 도시농부 공동체 (자원순환 심화)",
+    meeting: "2022.02.11 온라인 총회 / 2022.11.11 임시총회(정관 개정)",
+    members: 411, online: 14778, youtube: 3650, newsletter: 5000, budgetManwon: 49000,
+    financeNote: "새로운 남동구 성리로 사무실 공간 안착 및 사무처 체계 개편",
+    highlights: [
+      "퇴비학교 실습·퇴비차·커피찌꺼기 활용 강의 제작 (유튜브 최다 조회 1만 뷰 돌파)",
+      "부평여자고등학교 특수학급 5년차 치유텃밭 리뉴얼 조성 시민모금·봉사 프로젝트",
+      "종이소식지 시대를 마감하고 이메일 뉴스레터·유튜브·절기달력 우편 소통 체계 정착"
+    ]
+  },
+  {
+    year: "2023",
+    slogan: "지구를 살리는 도시농부 공동체 · 마을과 이어지는 텃밭",
+    meeting: "2023.02.10 오후 7시 / 영화공간주안 3관 (영화 '내일 Demain' 공동관람)",
+    members: 411, online: 16478, youtube: 5124, newsletter: 5175, budgetManwon: 51200,
+    financeNote: "아름다운재단 비영리 IT인프라 지원사업(500만 원) 선정으로 미디어 자립",
+    highlights: [
+      "여우재·서창·도림 공동체텃밭 공동퇴비간 설치 및 '자원순환 퇴비간 사용설명서' 안내판 보급",
+      "인천도시농부학교(17기 등 35명)·도시농업전문가과정(인천·이천·홍성·당진·포천 총 120명) 수료",
+      "도림텃밭 마을공동체사업 '꼬마농부학교' 운영 및 제1회 '올해의 공동체텃밭' 1위 선정"
+    ]
+  },
+  {
+    year: "2024",
+    slogan: "기후위기 실천과 전환마을 실험 · 지속가능기금 마련",
+    meeting: "2024.01.31 오후 7시 / 인천도시농업네트워크 교육실 (출석 85명)",
+    members: 413, online: 17398, youtube: 6044, newsletter: 6000, budgetManwon: 54500,
+    financeNote: "지속가능기금 마련 일일 후원주점 총 2,757만 5,000원 모금 성과",
+    highlights: [
+      "남동 전환마을학교(1~6강: 먹거리 자급, 수리·재사용, 시민자산화, 전환지도) 및 네트워크데이 개최",
+      "2010년 이후 생태텃밭교실 누적 참여 61,204명(연인원 711,781명) 공식 집계 달성",
+      "앱시트(AppSheet) 기반 회원만남 기록(35회 54명) 및 캐나다 퀘벡 도시농업 초청특강"
+    ]
+  },
+  {
+    year: "2025–2026",
+    slogan: "전환! 연대! (창립 20주년을 향한 전환위원회 가동)",
+    meeting: "2025.02.12 영화공간주안 / 2026.02.11 인천도시농업네트워크 사무실",
+    members: 415, online: 18077, youtube: 6539, newsletter: 6100, budgetManwon: 57868,
+    financeNote: "2025 결산 5억 7,868만 원(목표 대비 117.1%, 이월금 2,476만 원) / 2026 예산 5억 2,227만 원",
+    highlights: [
+      "『전환마을인천 활동사례집』 발간, 남동 21%파티, 성과공유회&후원의날(77명 858만 원 후원)",
+      "토종씨앗냉장고 구비 및 '토종농부단' 출범, 『공동체텃밭운동 자료집(2025.09)』 발간",
+      "영유아텃밭 88개원(연인원 53,069명)·성인 및 기후 단기수업 42건(연인원 11,044명) 대규모 교육 수행",
+      "2027년 창립 20주년 대비 전환위원회 활동 및 부문별 자립 운영·아카이빙 체계 추진"
+    ]
+  }
+];
+
+let ACTIVITIES_DATA = [
+  { id: 1, year: "2008", cat: "공동체텃밭", district: "부평구", title: "십정동 열우물텃밭(여우재 전신) 첫 개장", summary: "김진덕 초대대표가 지인의 땅 250평을 빌려 6가구와 실습밭으로 출발. 2009년 1기 도시농부학교 수료생들이 합류하며 20구좌 공동체텃밭 모델 확립.", tags: ["#열우물텃밭", "#여우재텃밭", "#초대대표"] },
+  { id: 2, year: "2011", cat: "소모임·연대", district: "전체", title: "2011 제2차 임시총회 및 예비사회적기업 준비", summary: "10월 27일 임시총회에서 '사회적기업을 준비하며' 경과 보고 및 정관 개정·감사 선출. 연말 직접 기른 작물로 담근 '김장왕 선발대회' 개최.", tags: ["#임시총회", "#사회적기업", "#김장왕"] },
+  { id: 3, year: "2012", cat: "토종·자원순환", district: "전체", title: "인천시 공공 상자텃밭 650개·한평텃밭 40개 보급", summary: "사업단 '텃밭' 예비사회적기업 지정과 함께 경로당, 지역아동센터, 특수학교(인혜·성동학교), 어린이집 등 34개 이상 공공·복지기관에 텃밭 보급.", tags: ["#상자텃밭", "#한평텃밭", "#공공성"] },
+  { id: 4, year: "2014", cat: "교육·흙놀이", district: "남동구", title: "국비 도시농업지원센터 첫 선정 (수료 614명, 만족도 4.55)", summary: "농정원 승인 전국 4개 지원센터 중 인천 유일 선정. 8기 농부학교, 교사직무연수, '얘들아 텃밭가자'(418명) 등 9개 과정 운영 및 20곳 텃밭 컨설팅 수행.", tags: ["#도시농업지원센터", "#교사연수", "#컨설팅"] },
+  { id: 5, year: "2014", cat: "생태전환·지부", district: "남동구", title: "인천 최초 '남동구 주말농장 43곳 현장 실태조사' 보고서 발간", summary: "남동구 주말농장 43곳(38곳 152,129㎡, 약 3,800구획) 현장조사와 이용자 118명 설문 실시. 친환경 실천율(33.3%) 등 정책 기초데이터 최초 구축.", tags: ["#실태조사", "#주말농장", "#정책연구"] },
+  { id: 6, year: "2014", cat: "공동체텃밭", district: "남동구", title: "도림텃밭 개장·폐목재 생태뒷간 건립 & 제1회 텃밭영화제", summary: "주변 폐목재로 생태화장실을 짓고 아이들 그림으로 장식(이듬해 트럭으로 현재 위치 이전). 8월 30일 텃밭다방·요리왕·여성영화제 협력 야외상영 진행.", tags: ["#도림텃밭", "#생태뒷간", "#텃밭영화제"] },
+  { id: 7, year: "2014", cat: "소모임·연대", district: "전체", title: "월례 회원모임 「밥심」 & 교육활동가 「흙놀이」 새 출발", summary: "매월 셋째 목요일 저녁 함께 먹고 배우는 '밥심' 운영, 생태텃밭 강사단이 12월 '흙놀이'로 명칭을 개편하며 자율 네트워크 기반 확립.", tags: ["#밥심", "#흙놀이", "#회원참여"] },
+  { id: 8, year: "2015", cat: "소모임·연대", district: "전체", title: "독서모임 『주경야독』 연간 11권 완독 & 도시양봉 옥상 이전", summary: "『농 살림을 디자인하다』, 『펭귄과 리바이어던』, 『종자 세계를 지배하다』, 『도시기획자들』 등 매월 1권 심층 토론. 계양산 양봉을 도심 건물 옥상으로 전환.", tags: ["#주경야독", "#도시양봉", "#달달사"] },
+  { id: 9, year: "2015", cat: "교육·흙놀이", district: "미추홀구", title: "제1회 인천도시농부시민축제 & 가천길병원 완화의료병동 치유텃밭", summary: "인천 도시농업 주체들이 모이는 시민축제 개최 및 호스피스 완화의료병동 치유텃밭 연대로 도시농업의 사회적 치유 가치 확장.", tags: ["#시민축제", "#치유텃밭", "#길병원"] },
+  { id: 10, year: "2016", cat: "생태전환·지부", district: "부평구", title: "부평미군기지(캠프마켓) 반환부지 도시농업공원 시민토론회", summary: "춘천·오키나와 현장 견학 후 '도시농업공원의 가능성과 부평미군기지' 토론회 개최(60여 명 참석), 반환 미군기지의 생태적 시민참여 대안 제시.", tags: ["#캠프마켓", "#도시농업공원", "#시민연대"] },
+  { id: 11, year: "2017", cat: "생태전환·지부", district: "전체", title: "사단법인 인천도시농업네트워크 설립 & 부평지부 창립", summary: "창립 10주년을 맞아 사단법인 격 획득(5.22), 첫 구별 네트워크인 부평도시농업네트워크 창립 및 인천대공원 반디논 토종벼 농사 시작.", tags: ["#사단법인", "#10주년", "#부평지부"] },
+  { id: 12, year: "2018", cat: "교육·흙놀이", district: "전체", title: "농식품부 학교텃밭 시범사업 파견 & 남동지부 창립", summary: "국비 학교텃밭 체험프로그램으로 인천 5개교에 도시농업관리사 파견 시범운영 및 『텃밭과 함께 자라는 미래세대』 성과자료집 발간.", tags: ["#학교텃밭", "#도시농업관리사", "#남동지부"] },
+  { id: 13, year: "2019", cat: "토종·자원순환", district: "미추홀구", title: "미추홀구 도시농업지원센터 수탁 & 토종음식 테이스팅 총회", summary: "미추홀구 지원센터 위탁운영 및 미추홀지부(햇골텃밭) 창립. 정기총회 3부에서 토종쌀 3종 밥, 자광도 전통주, 상리단호박 시루떡 시식회 진행.", tags: ["#미추홀센터", "#햇골텃밭", "#토종미식"] },
+  { id: 14, year: "2020", cat: "토종·자원순환", district: "미추홀구", title: "씨앗이음 토종작물 사진전(45점) & 스배자 만수마을 시농제", summary: "옥발토마토·쇠뿔가지·청방배추 등 개인 채종포 운영 및 어울림텃밭 토종 사진전 개최. 자연농 모임 스배자가 만수르(만수마을이음텃밭) 첫 시농제 개최.", tags: ["#씨앗이음", "#토종씨앗", "#스배자", "#시농제"] },
+  { id: 15, year: "2020", cat: "교육·흙놀이", district: "전체", title: "교육활동가 『흙놀이』 10주년 & 학교텃밭 농식품부장관상", summary: "코로나19 중단 위기 속에서도 흙놀이 4개 분과가 교안 연구자료집을 발간하고, 비대면 영상·SNS 교육 전환 성과로 학교텃밭 우수기관 장관상 수상.", tags: ["#흙놀이10주년", "#장관상", "#분과연구"] },
+  { id: 16, year: "2021", cat: "공동체텃밭", district: "남동구", title: "인천형 공동체 '이음텃밭' 출범 & 철원 통일논 도농직거래", summary: "자연과 이웃을 잇는 공공 개방형 모델 이음텃밭 출범. 철원 농가와 연 4회 정기 직거래 및 앉은뱅이밀·오대쌀 번외 직거래로 도농상생 실현.", tags: ["#이음텃밭", "#도농직거래", "#통일논"] },
+  { id: 17, year: "2022", cat: "교육·흙놀이", district: "부평구", title: "부평여고 특수학급 치유텃밭 리뉴얼 & 퇴비학교 유튜브 흥행", summary: "5년차 부평여고 특수반 아이들에게 새 텃밭을 선물하는 시민 모금·봉사 진행. 퇴비학교 실습·퇴비차·커피박 영상이 유튜브 1만 뷰를 돌파하며 전국 확산.", tags: ["#특수학급", "#치유텃밭", "#퇴비학교"] },
+  { id: 18, year: "2023", cat: "토종·자원순환", district: "전체", title: "공동체텃밭 공동퇴비간 리뉴얼 & 자원순환 안내판 매뉴얼화", summary: "여우재·서창·도림텃밭에 공동퇴비간과 질소질(녹색)·탄소질(갈색) 배합 안내판을 설치해 음식물쓰레기 순환 탄소농사 정착.", tags: ["#공동퇴비간", "#탄소농사", "#자원순환"] },
+  { id: 19, year: "2024", cat: "생태전환·지부", district: "남동구", title: "남동 전환마을학교 6강 & 지속가능기금 후원주점(2,757만 원)", summary: "남촌도매시장 옥상 해바람텃밭, 수리권, 시민자산화 공유공간 등 전환마을학교 운영. 연말 회원 자발적 후원주점으로 2,757만 5천 원 기금 마련.", tags: ["#전환마을남동", "#해바람텃밭", "#후원주점"] },
+  { id: 20, year: "2025", cat: "생태전환·지부", district: "남동구", title: "『전환마을인천 활동사례집』 발간, 21%파티 & 토종농부단 출범", summary: "마을공유공간 들락날락 21%파티 개최, 토종씨앗냉장고 도입 및 토종농부단 조직. 영유아 88개원·기후단기수업 42건 등 대규모 미래세대 생태교육 달성.", tags: ["#전환마을사례집", "#21%파티", "#토종농부단"] }
+];
+
+const GARDENS_EDU_DATA = [
+  // 대표 공동체텃밭
+  { cat: "공동체텃밭", name: "여우재텃밭 (39명·78구획)", district: "부평구", type: "공동체텃밭", area: 1827, people: 936, note: "십정동 산99-1 · 2008 열우물에서 출발, 월례 공동체모임·공동퇴비간" },
+  { cat: "공동체텃밭", name: "서창텃밭 (16명·18구획)", district: "남동구", type: "공동체텃밭", area: 500, people: 384, note: "서창동 469-4 · 2012 시작, 도심 속 쉼터 및 자가퇴비 실천" },
+  { cat: "공동체텃밭", name: "도림텃밭 (25명·30구획)", district: "남동구", type: "공동체텃밭", area: 1920, people: 750, note: "도림동 109 · 생태뒷간, 그림대회, 꼬마농부학교, 23·24 연속 올해의 활동 1위" },
+  { cat: "공동체텃밭", name: "만수마을이음텃밭 & 해바람텃밭", district: "남동구", type: "공동체텃밭", area: 1200, people: 1450, note: "시농제, 감자·고구마축제, 남촌도매시장 옥상텃밭 연계" },
+  { cat: "공동체텃밭", name: "햇골공동체텃밭 & 어울림텃밭", district: "미추홀구", type: "공동체텃밭", area: 650, people: 480, note: "미추홀지부·씨앗이음 토종채종포 및 사진전 거점" },
+  // 2025-2026 교육활동 성과표 주요 현장 및 권역 집계 (영유아 88개원 53,069명 + 성인·단기 42건 11,044명)
+  { cat: "영유아텃밭", name: "인천경찰청·옹달샘·설레숲·가온사랑·하늘다솜 등 남동구 유아기관(22개원)", district: "남동구", type: "틀밭", area: 285, people: 13420, note: "기관자체예산 정규수업 · 프라임예지(옥상상자 1,080명) 포함" },
+  { cat: "영유아텃밭", name: "다인·열린마음·해마루·더큰빛·부마초병설 등 부평구 유아기관(24개원)", district: "부평구", type: "틀밭", area: 340, people: 14850, note: "정규수업 및 생태협동조합(해마루 1,400명·더큰빛 1,210명)" },
+  { cat: "영유아텃밭", name: "초록숲·센트럴시티·캠퍼스타운·글로벌파크 등 연수구 유아기관(26개원)", district: "연수구", type: "상자", area: 310, people: 17690, note: "초록숲(1,800명)·센트럴시티(1,600명)·캠퍼스타운(1,408명) 등" },
+  { cat: "영유아텃밭", name: "계양해링턴·구립동보·노틀담유치원 등 계양구 유아기관(9개원)", district: "계양구", type: "노지", area: 114, people: 4190, note: "틀밭·상자·노지밭(노틀담 66㎡) 정규 생태수업" },
+  { cat: "영유아텃밭", name: "시흥 솔빛(옥상)·부천 상2동·일산 주엽초병설 등 광역연대(7개원)", district: "중구·강화·타지역", type: "옥상", area: 90, people: 2919, note: "솔빛어린이집 옥상텃밭(24㎡, 918명) 등 타지역 확산" },
+  { cat: "성인·전문교육", name: "인천도시농업지원센터 옥상 토종학교", district: "남동구", type: "옥상", area: 60, people: 360, note: "지원센터 성인 대상 18회차(36시간) 토종종자 실습" },
+  { cat: "성인·전문교육", name: "연수구 마을엔 성인 노지텃밭 과정", district: "연수구", type: "노지", area: 10, people: 120, note: "성인 교육프로그램 5회차 운영" },
+  { cat: "기후·학교단기", name: "정각중(1,040명)·사리울초·만수북초·논현초·청선학교 등 남동구 학교(11교)", district: "남동구", type: "기후·단기수업", area: 45, people: 3008, note: "인천시교육청·남동구청 지원 기후생태 및 특수학교 수업" },
+  { cat: "기후·학교단기", name: "명선초(880명)·새봄초·연수고·선학중 등 연수구 학교(4교)", district: "연수구", type: "기후·단기수업", area: 30, people: 1372, note: "인천시교육청 기후생태 단기수업 및 고교 동아리" },
+  { cat: "기후·학교단기", name: "용마초(400명)·예림학교(특수 2회)·작전중 등 부평구 학교(4교)", district: "부평구", type: "기후·단기수업", area: 25, people: 604, note: "인천시교육청 지원 초·중·특수학교 맞춤형 치유·기후수업" },
+  { cat: "기후·학교단기", name: "은지초(3·4학년)·검암중·가현중·서희학교 등 서구 학교(5교)", district: "서구", type: "기후·단기수업", area: 26, people: 433, note: "서구 초·중·특수학교 생태전환 단기 교육" },
+  { cat: "기후·학교단기", name: "강화 대월초·영종 별빛초·공항초·계양 북인천중 등(6교)", district: "중구·강화·타지역", type: "기후·단기수업", area: 20, people: 450, note: "중구·강화군·계양구 찾아가는 기후텃밭 수업" }
+];
+
+const GARDEN_LINEAGE = [
+  {
+    name: "여우재텃밭 (부평구 십정동 산 99-1)",
+    meta: "면적 1,827㎡ · 78구획(회원 39명) · 2008 열우물텃밭 출발 → 2010 가좌동 → 2018 십정동 3차 이전",
+    keepers: "역대 텃밭지기: 2011–2017 이기성 → 2018–2019 소영균 → 2020 이종범 → 2021 장재환 → 구역장 공동운영",
+    story: "2007~2008년 열우물마을 250평에서 시작해 1기 도시농부학교 수료생들과 함께 공동체텃밭의 원형을 만든 맏형 텃밭입니다."
+  },
+  {
+    name: "서창텃밭 (남동구 서창동 469-4)",
+    meta: "면적 500㎡ · 18구획(회원 16명) · 2012 사업단 시작 → 2013 공동체텃밭 → 2017 이전",
+    keepers: "역대 텃밭지기: 2014–2017 이은자 → 2018–2020 가필현 → 2021 조○택 → 2022–2023 문순분",
+    story: "자가퇴비 만들기를 꾸준히 실천하며 남동구 마을만들기 지원사업 '지역민들과 함께하는 도심 속의 쉼터'로 사랑받고 있습니다."
+  },
+  {
+    name: "도림텃밭 (남동구 도림동 109번지 외)",
+    meta: "면적 1,920㎡ · 30구획(회원 25명) · 2014 개장 → 2015 현 위치 이전",
+    keepers: "역대 텃밭지기: 2014–2015 장원철 → 2016 김보혜·조덕희 → 2017–2018 김○미 → 2019–2020 김정화 → 2021–2023 김정임 → 2024–2025 최○이",
+    story: "2014년 폐목재로 지은 생태뒷간을 트럭으로 옮겨온 전설이 있으며, 사생대회·손바닥 논·꼬마농부학교·공유바구니로 2023·2024 연속 1위를 수상했습니다."
+  },
+  {
+    name: "만수마을이음텃밭 & 햇골·해바람텃밭",
+    meta: "공공 개방형·마을연계형 커먼즈 텃밭 (남동구 만수동·남촌도매시장 옥상 / 미추홀구)",
+    keepers: "운영 주체: 남동도시농업네트워크(대표 이은자), 스배자(최정은), 미추홀네트워크·박영미 등",
+    story: "'만수르텃밭' 애칭에서 출발해 시농제·전환마을 선언식·감자고구마축제를 여는 마을 커먼즈 거점으로 성장했습니다."
+  }
+];
+
+const CLUBS_DATA = [
+  { name: "교육활동가 모임 『흙놀이』", desc: "2014년 12월 강사단에서 '흙놀이'로 개편, 2020년 10주년 4개 분과 자료집 발간. 매년 5만~7만 연인원의 영유아·학교 텃밭수업을 이끄는 핵심 교육 주체." },
+  { name: "토종종자 모임 『씨앗이음』 & 토종농부단", desc: "옥발토마토·쇠뿔가지·청방배추·자광도 등 개인 채종포 운영, 토종 사진전(45점)·미식회 개최, 2025년 토종씨앗냉장고 도입 및 토종농부단 확대." },
+  { name: "자연농 모임 『스배자』 (스스로배우는자연농학교)", desc: "무경운·초생재배·자가채종 실습과 시농제, 올챙이마켓, 움막 짓기 등 생태적 자급 농사를 실험하는 공동체." },
+  { name: "전통 짚풀공예 『짚과풀 / 짚풀애공감』 & 풍물 『오합지졸』", desc: "우리 볏짚과 풀을 활용한 전통 생활공예 강좌·전시 전수 모임 및 총회·마을축제를 여는 풍물패." },
+  { name: "소식지 편집팀 → 『도시농부 e소식 기자단』", desc: "계간 종이소식지 『호미랑 울이랑』(통권 21호+) 전통을 이어 스티비 이메일 뉴스레터(96호+)와 블로그 서평·인터뷰·에세이를 집필." }
+];
+
+const BOOKS_DATA = [
+  "『침묵의 봄』 (2014 올해의 책 선정)",
+  "『농, 살림을 디자인하다』 (임경수, 한국형 퍼머컬처)",
+  "『펭귄과 리바이어던』 (요차이 벤클러, 협력의 시스템)",
+  "『꿀벌없는 세상, 결실없는 가을』 (생태계 위기)",
+  "『종자, 세계를 지배하다』 (종자주권과 GMO)",
+  "『도시기획자들』 (사람과 도시의 공동체적 재생)",
+  "『식량에 대한 열두가지 신화』 & 『노동의 역사』",
+  "『흙의 숨』 (2025 저자와의 대화 & 블로그 서평)",
+  "『태백산맥』 (2025 주경야독 문학 현장탐방)"
+];
+
+const MEDIA_DATA = [
+  { type: "유튜브 인기 1위 (10,568회)", title: "퇴비학교 실습 - 텃밭에서 발효퇴비 만들기", year: "2022", url: "https://www.youtube.com/@dosinong", desc: "평균 시청 지속시간 5분 10초, 도시텃밭 발효퇴비 실전 가이드" },
+  { type: "유튜브 인기 2·3위 (15,193회 합산)", title: "호밀로 지력 살리기 & 마른 풀로 거름되는 무경운 텃밭", year: "2021", url: "https://www.youtube.com/@dosinong", desc: "땅을 갈지 않고 호밀과 마른 풀 멀칭으로 땅심을 살리는 생태농법" },
+  { type: "유튜브 인기 4·5위 (10,516회 합산)", title: "퇴비차(Compost Tea) 제조법 & 커피찌꺼기 퇴비 활용법", year: "2022", url: "https://www.youtube.com/@dosinong", desc: "도시 생활부산물을 활용한 액비·퇴비 순환 기술 강의" },
+  { type: "단행본·아카이브북", title: "도시농업 공동체텃밭운동 자료집 (여우재·서창·도림·이음)", year: "2025.09", url: "https://blog.dosinong.net", desc: "인천 공동체텃밭의 역사, 텃밭지기 계보, 인터뷰 및 독일 도시정원 선언문 수록" },
+  { type: "사례집·핸드북", title: "전환마을인천 활동사례집 & 텃밭에서 일년살이 핸드북", year: "2016 / 2025", url: "https://transition-nd.tistory.com/35", desc: "찾고 움직이고 엮고 전환하는 재미 사례집 및 초보 농부용 3,000부 보급 핸드북" },
+  { type: "정기 뉴스레터", title: "도시농부 소식 (이메일 뉴스레터 96호+ · 구독자 6,000명+)", year: "2015–2026", url: "https://cityfarmer.stibee.com/", desc: "종이소식지 『호미랑 울이랑』을 계승한 월간 도시농업 꿀팁·에세이·텃밭통신" },
+  { type: "절기 콘텐츠", title: "24절기 농사정보 알림 & 절기달력", year: "2021–2026", url: "https://linktr.ee/dosinong", desc: "경칩부터 소설까지 절기별 농사법 발행 및 연말 전체 회원 절기달력 우편 나눔" },
+  { type: "연구·실태조사", title: "남동구 주말농장 실태조사(2014) & 학교텃밭 성과자료집", year: "2014–2025", url: "https://all.dosinong.net", desc: "인천 첫 주말농장 43곳 현장조사 보고서 및 이음텃밭·학교텃밭 연례 자료집" },
+  { type: "공식 커뮤니티", title: "인천도시농업네트워크 네이버 카페 (회원 8,452명)", year: "2007–2026", url: "https://cafe.naver.com/dosinongup", desc: "창립 초기부터 20년간 총회 공지, 모임 후기, 텃밭 일지가 축적된 회원 사랑방" }
+];
+
+// ============================================================================
+// 2. UI RENDERING LOGIC (NO REGEX AUTO-MASKING ON DISPLAY -> ZERO FALSE POSITIVES)
+// ============================================================================
+let currentActCat = '전체';
+let selectedYearIdx = YEARS_DATA.length - 1;
+let aiChartInstance = null;
+
+function highlightText(text, keyword) {
+  if (!keyword || !keyword.trim()) return text;
+  const escaped = keyword.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text.replace(new RegExp(`(${escaped})`, 'gi'), '<mark>$1</mark>');
+}
+
+function switchTab(tabId) {
+  ['home', 'activities', 'map', 'people', 'media'].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabId);
+    const btn = document.getElementById(`nav-${t}`);
+    if (t === tabId) {
+      btn.className = 'px-3.5 py-2 rounded-lg tab-active transition';
+    } else {
+      btn.className = 'px-3.5 py-2 rounded-lg text-slate-700 hover:bg-emerald-50 transition';
+    }
+  });
+}
+
+function renderYearTimeline() {
+  const wrap = document.getElementById('yearButtonsWrap');
+  wrap.innerHTML = YEARS_DATA.map((y, idx) => `
+    <button onclick="selectYear(${idx})"
+      class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${idx === selectedYearIdx ? 'bg-emerald-800 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-emerald-100'}">
+      ${y.year}
+    </button>
+  `).join('');
+
+  const item = YEARS_DATA[selectedYearIdx];
+  document.getElementById('selectedYearBadge').textContent = `${item.year} 총회·연혁`;
+  document.getElementById('yearDetailCard').innerHTML = `
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-emerald-900/10 pb-3 mb-3">
+      <div>
+        <span class="text-xs font-bold text-emerald-800">${item.meeting}</span>
+        <h4 class="text-lg sm:text-xl font-extrabold text-emerald-950 mt-0.5">“${item.slogan}”</h4>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <span class="px-3 py-1 rounded-full bg-white border border-emerald-200 font-bold text-emerald-900">정회원 ${item.members.toLocaleString()}명</span>
+        <span class="px-3 py-1 rounded-full bg-white border border-emerald-200 font-bold text-slate-700">온라인 ${item.online.toLocaleString()}명</span>
+        ${item.youtube ? `<span class="px-3 py-1 rounded-full bg-white border border-red-200 font-bold text-red-700">유튜브 ${item.youtube.toLocaleString()}명</span>` : ''}
+      </div>
+    </div>
+    <p class="text-xs font-semibold text-amber-900 bg-amber-50/90 border border-amber-200/80 rounded-lg px-3 py-2 mb-3">📌 재정·운영 요약: ${item.financeNote}</p>
+    <ul class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-800">
+      ${item.highlights.map(h => `<li class="flex items-start gap-2"><span class="text-emerald-700 font-bold">•</span><span>${h}</span></li>`).join('')}
+    </ul>
+  `;
+}
+
+function selectYear(idx) {
+  selectedYearIdx = idx;
+  renderYearTimeline();
+}
+
+function setActCat(cat) {
+  currentActCat = cat;
+  document.querySelectorAll('.act-cat-btn').forEach(btn => {
+    const active = btn.getAttribute('data-cat') === cat;
+    btn.className = active
+      ? 'act-cat-btn px-3 py-1.5 rounded-lg bg-emerald-800 text-white font-bold'
+      : 'act-cat-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200';
+  });
+  renderActivities();
+}
+
+function renderActivities() {
+  const kw = document.getElementById('actKeyword').value.trim();
+  const filtered = ACTIVITIES_DATA.filter(a => {
+    const matchCat = currentActCat === '전체' || a.cat === currentActCat;
+    const matchKw = !kw || `${a.year} ${a.cat} ${a.district} ${a.title} ${a.summary} ${a.tags.join(' ')}`.toLowerCase().includes(kw.toLowerCase());
+    return matchCat && matchKw;
+  });
+
+  document.getElementById('actCountLabel').textContent = `총 ${filtered.length}건의 핵심 활동 기록이 검색되었습니다.`;
+  document.getElementById('activitiesGrid').innerHTML = filtered.map(a => `
+    <article class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm card-hover flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2 text-xs mb-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-bold">${a.year}년 · ${a.cat}</span>
+          <span class="text-slate-500 font-medium">${a.district}</span>
+        </div>
+        <h4 class="font-extrabold text-slate-900 text-base leading-snug mb-2">${highlightText(a.title, kw)}</h4>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${highlightText(a.summary, kw)}</p>
+      </div>
+      <div class="flex flex-wrap gap-1.5 mt-4 pt-3 border-t border-slate-100">
+        ${a.tags.map(t => `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${highlightText(t, kw)}</span>`).join('')}
+      </div>
+    </article>
+  `).join('');
+}
+
+function renderEduExplorer() {
+  const dist = document.getElementById('mapDistrictSelect').value;
+  const type = document.getElementById('mapTypeSelect').value;
+
+  const districts = ['남동구', '부평구', '연수구', '서구', '계양구', '미추홀구', '중구·강화·타지역'];
+  document.getElementById('districtTiles').innerHTML = districts.map(d => {
+    const sumPeople = GARDENS_EDU_DATA.filter(g => g.district === d).reduce((s, x) => s + x.people, 0);
+    const active = dist === d;
+    return `
+      <button onclick="document.getElementById('mapDistrictSelect').value='${active ? '전체' : d}'; renderEduExplorer();"
+        class="p-3 rounded-xl border text-left transition ${active ? 'bg-emerald-800 text-white border-emerald-900 shadow' : 'bg-slate-50 hover:bg-emerald-50 border-slate-200'}">
+        <p class="text-xs font-bold">${d}</p>
+        <p class="text-sm font-extrabold mt-0.5">${sumPeople.toLocaleString()}명</p>
+        <p class="text-[11px] ${active ? 'text-emerald-200' : 'text-slate-500'}">클릭해 필터</p>
+      </button>
+    `;
+  }).join('');
+
+  const rows = GARDENS_EDU_DATA.filter(g => {
+    const mDist = dist === '전체' || g.district === dist;
+    const mType = type === '전체' || g.type === type;
+    return mDist && mType;
+  });
+
+  const totalArea = rows.reduce((s, r) => s + r.area, 0);
+  const totalPeople = rows.reduce((s, r) => s + r.people, 0);
+
+  document.getElementById('eduSummaryBar').innerHTML = `
+    <div><p class="text-xs text-emerald-200">선택된 권역·유형 항목</p><p class="text-lg sm:text-xl font-extrabold">${rows.length}개 그룹</p></div>
+    <div><p class="text-xs text-emerald-200">집계 텃밭 면적 합계</p><p class="text-lg sm:text-xl font-extrabold">${totalArea.toLocaleString()} ㎡</p></div>
+    <div><p class="text-xs text-emerald-200">연간 참여 연인원 합계</p><p class="text-lg sm:text-xl font-extrabold">${totalPeople.toLocaleString()} 명</p></div>
+  `;
+
+  document.getElementById('eduTableBody').innerHTML = rows.map(r => `
+    <tr class="hover:bg-emerald-50/40">
+      <td class="p-3 font-semibold text-emerald-900">${r.cat}</td>
+      <td class="p-3 font-bold text-slate-800">${r.name}</td>
+      <td class="p-3 text-slate-600">${r.district}</td>
+      <td class="p-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-semibold">${r.type}</span></td>
+      <td class="p-3 text-right font-mono">${r.area.toLocaleString()}</td>
+      <td class="p-3 text-right font-mono font-bold text-emerald-800">${r.people.toLocaleString()}</td>
+      <td class="p-3 text-slate-500 text-xs">${r.note}</td>
+    </tr>
+  `).join('');
+}
+
+function renderPeopleAndMedia() {
+  document.getElementById('gardenLineageGrid').innerHTML = GARDEN_LINEAGE.map(g => `
+    <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-900/15 space-y-1.5">
+      <h4 class="font-extrabold text-emerald-950 text-sm sm:text-base">${g.name}</h4>
+      <p class="text-xs font-semibold text-emerald-800">${g.meta}</p>
+      <p class="text-xs text-slate-700 bg-white px-2.5 py-1.5 rounded border border-emerald-100">${g.keepers}</p>
+      <p class="text-xs text-slate-600 leading-relaxed pt-1">${g.story}</p>
+    </div>
+  `).join('');
+
+  document.getElementById('clubsList').innerHTML = CLUBS_DATA.map(c => `
+    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+      <p class="font-bold text-slate-900 text-sm">${c.name}</p>
+      <p class="text-xs text-slate-600 mt-1 leading-relaxed">${c.desc}</p>
+    </div>
+  `).join('');
+
+  document.getElementById('booksList').innerHTML = BOOKS_DATA.map(b => `
+    <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200/70 font-medium text-slate-800">📖 ${b}</div>
+  `).join('');
+
+  document.getElementById('mediaGrid').innerHTML = MEDIA_DATA.map(m => `
+    <a href="${m.url}" target="_blank" rel="noopener" class="block bg-slate-50 hover:bg-emerald-50/60 border border-slate-200 rounded-2xl p-5 card-hover">
+      <div class="flex items-center justify-between text-xs mb-2">
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-800 text-white font-bold">${m.type}</span>
+        <span class="text-slate-500 font-semibold">${m.year}</span>
+      </div>
+      <h4 class="font-extrabold text-slate-900 text-sm sm:text-base mb-1.5">${m.title}</h4>
+      <p class="text-xs text-slate-600 leading-relaxed">${m.desc}</p>
+      <p class="text-xs font-bold text-emerald-800 mt-3">바로 열람하기 →</p>
+    </a>
+  `).join('');
+}
+
+function initHomeCharts() {
+  const labels = YEARS_DATA.map(y => y.year);
+  new Chart(document.getElementById('homeMemberChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: '정기회비 정회원(명)', data: YEARS_DATA.map(y => y.members), borderColor: '#15803d', backgroundColor: 'rgba(21,128,61,0.12)', fill: true, tension: 0.3 },
+        { label: '유튜브 구독자(명)', data: YEARS_DATA.map(y => y.youtube), borderColor: '#dc2626', backgroundColor: 'rgba(220,38,38,0.08)', tension: 0.3 },
+        { label: '뉴스레터 발송규모(명)', data: YEARS_DATA.map(y => y.newsletter), borderColor: '#d97706', borderDash: [4, 4], tension: 0.3 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+  });
+
+  new Chart(document.getElementById('homeFinanceChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: '연간 결산·예산 총규모(만 원)', data: YEARS_DATA.map(y => y.budgetManwon), backgroundColor: '#166534', borderRadius: 6 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+  });
+}
+
+// ============================================================================
+// 3. GEMINI AI EXPLORER (Vercel /api/gemini -> Optional Local Key -> Built-in Smart Engine)
+// ============================================================================
+function quickAsk(q) {
+  document.getElementById('aiQueryInput').value = q;
+  runAiExplorer();
+}
+
+function buildLocalFallbackReport(query) {
+  const q = query.toLowerCase();
+  if (q.includes('회원') || q.includes('유튜브') || q.includes('구독') || q.includes('추이')) {
+    return {
+      headline: "2011년 정회원 89명에서 2026년 정회원 415명·온라인 회원 18,077명으로 약 4.7배 성장했습니다.",
+      summary: "CMS 정기회비 납부 정회원은 2014년 지원센터 지정(164명)과 2017년 사단법인 설립(245명), 2020년 기후위기·이음텃밭 확대(398명)를 거치며 415명 수준으로 안착했습니다. 특히 2020년 이후 비대면 전환과 함께 유튜브 구독자가 710명(2020)에서 6,539명(2026.01)으로 9배 이상 급증했습니다.",
+      chart: {
+        show: true, type: "line", title: "연도별 정회원 및 유튜브 구독자 추이 (2011–2026)",
+        labels: YEARS_DATA.slice(1).map(y => y.year),
+        datasets: [
+          { label: "정회원(명)", data: YEARS_DATA.slice(1).map(y => y.members) },
+          { label: "유튜브 구독자(명)", data: YEARS_DATA.slice(1).map(y => y.youtube) }
+        ]
+      },
+      table: {
+        headers: ["시기", "정회원(CMS)", "온라인 회원 합계", "유튜브 구독자", "핵심 배경"],
+        rows: [
+          ["2011–2013", "89명 → 153명", "2,400~4,300명", "-", "예비사회적기업 및 공동체텃밭 3곳 체제"],
+          ["2017–2019", "245명 → 350명", "7,600~9,800명", "80명 → 392명", "사단법인화 및 부평·남동·미추홀 지부 창립"],
+          ["2021", "419명", "12,300명", "1,879명", "온라인 총회 도입 및 무경운·호밀 영상 확산"],
+          ["2026.02", "415명", "18,077명", "6,539명", "카페 8,452명 · 페북 3,069명 · 뉴스레터 96호+"]
+        ]
+      },
+      timeline: [
+        { year: "2014", title: "회원 164명 · 월례 밥심", detail: "지원센터 지정 원년 및 회원모임 정례화" },
+        { year: "2020–2021", title: "정회원 400명 돌파", detail: "팬데믹 속 온라인 투표·유튜브 생태농사 강의 흥행" },
+        { year: "2026", title: "온라인 1.8만 네트워크", detail: "창립 20주년을 앞두고 외연 확장 및 SNS 홍보 강화 추진" }
+      ],
+      followUps: ["연도별 결산·예산 규모와 재정 자립 노력을 정리해줘", "종이소식지 호미랑 울이랑에서 온라인 뉴스레터로 전환된 과정을 알려줘", "주요 공동체텃밭 변천사와 역대 텃밭지기를 비교해줘"]
+    };
+  }
+
+  if (q.includes('재정') || q.includes('결산') || q.includes('예산') || q.includes('후원')) {
+    return {
+      headline: "초기 1억 원 미만 예산에서 2025년 결산 5억 7,868만 원(목표 대비 117.1%) 규모의 공익법인으로 성장했습니다.",
+      summary: "2012년 9,500만 원 수준이던 재정은 2014년 국비 도시농업지원센터 선정(4대 사업 2.01억 집행), 2019년 4.35억 원, 2020년 5.38억 원을 거쳐 2025년 결산 5억 7,868만 원을 기록했습니다. 2024년 지속가능기금 후원주점(2,757만 원)과 2025년 후원의날(858만 원), 차입금 상환 및 이월금 2,476만 원 확보로 재무 건전성을 높였습니다.",
+      chart: {
+        show: true, type: "bar", title: "주요 연도별 예산·결산 총액 추이 (단위: 만 원)",
+        labels: ["2012예산", "2014사업집행", "2018결산", "2019결산", "2020결산", "2025결산", "2026예산"],
+        datasets: [{ label: "총액(만 원)", data: [9500, 20116, 35200, 43516, 53789, 57868, 52227] }]
+      },
+      table: {
+        headers: ["연도", "총 규모", "회비·후원 요약", "주요 특징"],
+        rows: [
+          ["2014년", "2억 116만 원", "정기후원 164명", "국비 지원센터(9천만)·아카데미·남동구 실태조사"],
+          ["2019년", "4억 3,516만 원", "회비·후원 1억 918만 원", "예산 대비 148.5% 달성 · 미추홀센터 수탁"],
+          ["2020년", "5억 3,789만 원", "회비·후원 1억 1,718만 원", "차입금 2천만 상환 완료 · 이월금 4,004만 원"],
+          ["2025년 결산", "5억 7,868만 원", "회비·후원 1억 3,053만 원", "목표 대비 117.1% · 이월금 2,476만 원 (24년 후원주점 2,757만)"]
+        ]
+      },
+      timeline: [
+        { year: "2014", title: "공모·지원센터 체계 확립", detail: "국비 지원센터·전문인력양성기관 지정" },
+        { year: "2024.12", title: "지속가능기금 후원주점", detail: "회원 자발적 기획으로 2,757만 5,000원 모금" },
+        { year: "2026", title: "내실 예산 5.22억 편성", detail: "흙놀이·부문 자립 운영 및 안정적 후원 확대 모색" }
+      ],
+      followUps: ["연도별 정회원과 유튜브·온라인 회원수 성장 추이를 보여줘", "인천 행정구별 영유아·학교 텃밭교육 현황을 알려줘", "감사보고서에서 제안한 사무국 쉼과 자립 운영 과제는 무엇인가요?"]
+    };
+  }
+
+  if (q.includes('텃밭') && (q.includes('비교') || q.includes('역사') || q.includes('지기') || q.includes('여우재') || q.includes('도림'))) {
+    return {
+      headline: "2008년 열우물텃밭에서 시작된 3무(無) 생태원칙이 여우재·서창·도림·만수마을이음·햇골텃밭으로 이어지고 있습니다.",
+      summary: "인천도시농업네트워크의 모든 공동체텃밭은 화학비료·화학농약·비닐멀칭을 쓰지 않고 월 1회 공동체모임과 자가퇴비 순환을 실천합니다. 여우재(78구획), 서창(18구획), 도림(30구획)에 더해 마을 커먼즈형인 만수마을이음텃밭과 해바람·햇골텃밭으로 진화했습니다.",
+      chart: {
+        show: true, type: "bar", title: "주요 공동체텃밭 경작 면적(㎡) 비교",
+        labels: ["여우재텃밭", "도림텃밭", "만수마을·해바람", "햇골·어울림", "서창텃밭"],
+        datasets: [{ label: "면적(㎡)", data: [1827, 1920, 1200, 650, 500] }]
+      },
+      table: {
+        headers: ["텃밭명", "위치·규모", "시작연도", "대표 문화 및 역대 텃밭지기"],
+        rows: [
+          ["여우재텃밭", "부평 십정동 · 1,827㎡(78구획)", "2008(열우물)", "이기성·소영균·이종범·장재환 / 1기 농부학교 모태"],
+          ["서창텃밭", "남동 서창동 · 500㎡(18구획)", "2012", "이은자·가필현·조○택·문순분 / 도심 속 쉼터·자가퇴비"],
+          ["도림텃밭", "남동 도림동 · 1,920㎡(30구획)", "2014", "장원철·김보혜·김정화·김정임 등 / 생태뒷간·그림대회·연속 1위"],
+          ["만수마을이음", "남동 만수동 외", "2020–2021", "남동지부·스배자 / 시농제·전환마을 선언·감자고구마축제"]
+        ]
+      },
+      timeline: [
+        { year: "2008–2010", title: "열우물 → 여우재텃밭", detail: "250평 6가구로 출발해 도시농부학교 수료생 결합" },
+        { year: "2014", title: "도림텃밭 & 텃밭영화제", detail: "폐목재 생태뒷간 건립 및 회원한마당 개최" },
+        { year: "2021–2025", title: "이음텃밭 & 공동퇴비간", detail: "마을 개방형 커먼즈 확대 및 퇴비간 매뉴얼 보급" }
+      ],
+      followUps: ["도림텃밭 생태뒷간과 그림대회 이야기를 자세히 알려줘", "인천 행정구별 영유아·학교 텃밭교육 현황과 누적 참여 통계를 알려줘", "토종종자 모임 씨앗이음과 토종농부단 활동을 정리해줘"]
+    };
+  }
+
+  if (q.includes('교육') || q.includes('학교') || q.includes('영유아') || q.includes('흙놀이') || q.includes('행정구')) {
+    return {
+      headline: "2010년 이후 누적 71만 연인원이 참여했으며, 2025년 한 해에만 영유아 88개원(53,069명)·기후단기 42건(11,044명) 교육을 수행했습니다.",
+      summary: "교육활동가 모임 '흙놀이'와 도시농업지원센터·전문인력양성기관을 축으로 연수구·부평구·남동구 등 인천 전역에서 어린이집·유치원·초중고·특수학교 생태전환 교육을 펼치고 있습니다. 2018년 학교텃밭 시범사업과 2020년 농식품부장관상을 거쳐 기후위기 단기수업까지 영역을 넓혔습니다.",
+      chart: {
+        show: true, type: "doughnut", title: "권역별 텃밭·기후교육 연간 참여 연인원 비중",
+        labels: ["연수구", "남동구", "부평구", "계양구", "중구·강화·타지역", "서구·미추홀"],
+        datasets: [{ label: "연인원(명)", data: [19182, 18972, 16390, 4190, 3369, 913] }]
+      },
+      table: {
+        headers: ["교육 구분", "규모 (2025 성과표)", "교육 시간", "연인원 합계", "주요 지원·운영 방식"],
+        rows: [
+          ["영유아텃밭", "88개 어린이집·유치원", "2,133시간", "53,069명", "기관자체예산 정규수업·생태협동조합(틀밭·상자·노지·옥상)"],
+          ["성인·기후단기수업", "42개 학교·기관", "319시간", "11,044명", "인천시교육청·남동구청·계양구청·지원센터(토종학교)"],
+          ["누적 총괄(2010~)", "생태텃밭교실 전체", "연중 상시", "711,781명", "실참여자 61,204명 (2024 공식 팜플렛 집계)"]
+        ]
+      },
+      timeline: [
+        { year: "2014", title: "지원센터 지정 & 흙놀이 개편", detail: "지원센터 첫해 614명 수료, 강사단 '흙놀이' 출범" },
+        { year: "2020", title: "흙놀이 10주년 & 장관상", detail: "4개 분과 자료집 발간 및 학교텃밭 최우수 장관상" },
+        { year: "2025", title: "영유아·기후수업 6.4만 연인원", detail: "특수학교(예림·청선·서희) 포함 맞춤형 생태교육" }
+      ],
+      followUps: ["여우재, 서창, 도림, 만수마을이음텃밭의 역사를 비교해줘", "연도별 정회원과 유튜브·온라인 회원수 성장 추이를 보여줘", "전환마을남동 활동과 21%파티 내용을 알려줘"]
+    };
+  }
+
+  // 기본 범용 응답 (키워드 매칭 기반)
+  const matched = ACTIVITIES_DATA.filter(a => `${a.title} ${a.summary} ${a.tags.join(' ')} ${a.cat}`.includes(query.trim().split(' ')[0])).slice(0, 4);
+  return {
+    headline: `‘${query}’ 관련 인천도시농업네트워크 20년 아카이브 교차 분석 결과입니다.`,
+    summary: "2007년 창립 이후 공동체텃밭(여우재·서창·도림·이음), 미래세대 텃밭교육(흙놀이), 토종종자 보전(씨앗이음·토종농부단), 자원순환 퇴비학교, 전환마을남동 실험으로 이어진 연관 기록을 종합했습니다.",
+    chart: {
+      show: true, type: "bar", title: "연도별 아카이브 주요 성장 지표 (정회원 수)",
+      labels: ["2012", "2014", "2017", "2020", "2023", "2026"],
+      datasets: [{ label: "정회원(명)", data: [125, 164, 245, 398, 411, 415] }]
+    },
+    table: {
+      headers: ["연도", "부문", "핵심 기록", "주요 내용"],
+      rows: (matched.length ? matched : ACTIVITIES_DATA.slice(-4)).map(m => [m.year, m.cat, m.title, m.summary.slice(0, 55) + "..."])
+    },
+    timeline: [
+      { year: "2014–2016", title: "종이소식지에서 뉴스레터로", detail: "『호미랑 울이랑』 계간 발행 후 이메일 뉴스레터(연 5.4만 건) 도입" },
+      { year: "2017–2021", title: "사단법인화 & 이음텃밭", detail: "구별 지부 창립, 비대면 거버넌스, 공공 커먼즈 텃밭 확산" },
+      { year: "2024–2026", title: "전환! 연대!", detail: "전환마을학교, 토종농부단, 창립 20주년 전환위원회 가동" }
+    ],
+    followUps: ["연도별 정회원과 유튜브·온라인 회원수 성장 추이를 보여줘", "연도별 결산·예산 규모와 재정 자립 노력을 정리해줘", "주요 공동체텃밭 변천사와 역대 텃밭지기를 비교해줘"]
+  };
+}
+
+async function runAiExplorer() {
+  const query = document.getElementById('aiQueryInput').value.trim();
+  if (!query) return;
+
+  const section = document.getElementById('aiResultSection');
+  const btn = document.getElementById('aiSubmitBtn');
+  section.classList.remove('hidden');
+  document.getElementById('aiQueryEcho').textContent = `질문: "${query}"`;
+  document.getElementById('aiHeadline').textContent = '아카이브 데이터를 입체 분석하고 있습니다...';
+  document.getElementById('aiSummary').textContent = '잠시만 기다려 주세요.';
+  btn.disabled = true;
+
+  const contextPayload = {
+    years: YEARS_DATA,
+    activities: ACTIVITIES_DATA,
+    gardensSummary: GARDEN_LINEAGE,
+    clubs: CLUBS_DATA
+  };
+
+  let data = null;
+  let modeLabel = 'Gemini AI 실시간 분석';
+  const localKey = document.getElementById('localApiKeyInput').value.trim();
+
+  try {
+    if (localKey) {
+      // 로컬 테스트 키 직접 호출
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${localKey}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: `다음 인도농 아카이브 JSON 데이터를 바탕으로 질문에 답하되 반드시 JSON({headline, summary, chart:{show,type,title,labels,datasets:[{label,data}]}, table:{headers,rows}, timeline:[{year,title,detail}], followUps:[]})으로만 응답하세요. 일반 명사는 절대 마스킹하지 마세요.\n데이터:${JSON.stringify(contextPayload)}\n질문:${query}` }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+        })
+      });
+      if (res.ok) {
+        const j = await res.json();
+        data = JSON.parse(j.candidates[0].content.parts[0].text);
+        modeLabel = 'Gemini AI 분석 (로컬 테스트 키)';
+      }
+    } else if (window.location.protocol.startsWith('http')) {
+      // 배포 환경: 보안 서버리스 엔드포인트(/api/gemini) 자동 호출
+      const res = await fetch('/api/gemini', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query, contextData: contextPayload })
+      });
+      if (res.ok) {
+        data = await res.json();
+        modeLabel = 'Gemini AI 실시간 분석 (/api/gemini 보안 연동)';
+      }
+    }
+  } catch (e) {
+    // 서버 미연결 로컬 미리보기 시 내장 분석 엔진으로 무중단 전환
+  }
+
+  if (!data || !data.headline) {
+    data = buildLocalFallbackReport(query);
+    modeLabel = '아카이브 내장 스마트 분석 엔진 (Vercel 배포 시 Gemini API 자동 전환)';
+  }
+
+  renderAiReport(data, modeLabel);
+  btn.disabled = false;
+}
+
+function renderAiReport(data, modeLabel) {
+  document.getElementById('aiModeBadge').textContent = modeLabel;
+  document.getElementById('aiHeadline').textContent = data.headline || '';
+  document.getElementById('aiSummary').textContent = data.summary || '';
+
+  // Chart
+  const chartWrap = document.getElementById('aiChartWrap');
+  if (data.chart && data.chart.show && Array.isArray(data.chart.labels) && Array.isArray(data.chart.datasets)) {
+    chartWrap.classList.remove('hidden');
+    document.getElementById('aiChartTitle').textContent = data.chart.title || '데이터 시각화';
+    if (aiChartInstance) aiChartInstance.destroy();
+    const palette = ['#15803d', '#d97706', '#2563eb', '#dc2626', '#7c3aed', '#0d9488'];
+    aiChartInstance = new Chart(document.getElementById('aiDynamicCanvas'), {
+      type: data.chart.type || 'bar',
+      data: {
+        labels: data.chart.labels,
+        datasets: data.chart.datasets.map((ds, i) => ({
+          label: ds.label || `지표 ${i+1}`,
+          data: ds.data || [],
+          backgroundColor: data.chart.type === 'doughnut' ? palette : palette[i % palette.length],
+          borderColor: palette[i % palette.length],
+          tension: 0.3
+        }))
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+  } else {
+    chartWrap.classList.add('hidden');
+  }
+
+  // Table
+  const tableWrap = document.getElementById('aiTableWrap');
+  const tableEl = document.getElementById('aiDynamicTable');
+  if (data.table && Array.isArray(data.table.headers) && Array.isArray(data.table.rows) && data.table.rows.length) {
+    tableWrap.classList.remove('hidden');
+    tableEl.innerHTML = `
+      <thead><tr class="bg-emerald-900/10 text-emerald-950">${data.table.headers.map(h => `<th class="p-2.5 font-bold">${h}</th>`).join('')}</tr></thead>
+      <tbody class="divide-y divide-slate-200">${data.table.rows.map(r => `<tr>${r.map(c => `<td class="p-2.5 text-slate-700">${c}</td>`).join('')}</tr>`).join('')}</tbody>
+    `;
+  } else {
+    tableWrap.classList.add('hidden');
+  }
+
+  // Timeline
+  const tlWrap = document.getElementById('aiTimelineWrap');
+  const tlEl = document.getElementById('aiDynamicTimeline');
+  if (Array.isArray(data.timeline) && data.timeline.length) {
+    tlWrap.classList.remove('hidden');
+    tlEl.innerHTML = data.timeline.map(t => `
+      <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-900/10">
+        <span class="text-xs font-extrabold text-emerald-800">${t.year}</span>
+        <p class="text-sm font-bold text-slate-900 mt-0.5">${t.title}</p>
+        <p class="text-xs text-slate-600 mt-1">${t.detail}</p>
+      </div>
+    `).join('');
+  } else {
+    tlWrap.classList.add('hidden');
+  }
+
+  // Follow-ups
+  const fuWrap = document.getElementById('aiFollowUpChips');
+  fuWrap.innerHTML = (data.followUps || []).map(f => `
+    <button onclick="quickAsk('${f.replace(/'/g, "\\'")}')" class="text-xs px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-semibold transition">
+      ${f} →
+    </button>
+  `).join('');
+}
+
+// ============================================================================
+// 4. ADMIN TOOLS: CSV SYNC & SAFE CANDIDATE NAME MASKING HELPER
+// ============================================================================
+function openAdminModal() { document.getElementById('adminModal').classList.remove('hidden'); }
+function closeAdminModal() { document.getElementById('adminModal').classList.add('hidden'); }
+
+function downloadCsvTemplate() {
+  const csvContent = "\uFEFF연도,부문,행정구역,제목,핵심내용,태그\n2027,생태전환·지부,전체,창립 20주년 기념 시민한마당 개최,20년 도시농업 운동의 발자취를 돌아보고 미래 전환 비전을 선포함,#20주년 #전환위원회\n";
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '인도농_연간업데이트_표준양식.csv';
+  a.click();
+}
+
+async function syncGoogleSheetCsv() {
+  const url = document.getElementById('csvUrlInput').value.trim();
+  if (!url) return alert('구글 시트 웹 게시 CSV 주소를 입력해 주세요.');
+  try {
+    const res = await fetch(url);
+    const text = await res.text();
+    const lines = text.split(/\r?\n/).filter(Boolean).slice(1);
+    let added = 0;
+    lines.forEach((line, idx) => {
+      const cols = line.split(',');
+      if (cols.length >= 5) {
+        ACTIVITIES_DATA.unshift({
+          id: Date.now() + idx,
+          year: cols[0].trim(),
+          cat: cols[1].trim(),
+          district: cols[2].trim(),
+          title: cols[3].trim(),
+          summary: cols[4].trim(),
+          tags: (cols[5] || '#신규업데이트').trim().split(/\s+/)
+        });
+        added++;
+      }
+    });
+    renderActivities();
+    alert(`구글 스프레드시트에서 총 ${added}건의 신규 활동 데이터를 성공적으로 불러왔습니다!`);
+  } catch (err) {
+    alert('CSV 데이터를 불러오지 못했습니다. 웹에 게시(.csv) 링크인지 확인해 주세요.');
+  }
+}
+
+const PUBLIC_OFFICIALS = new Set([
+  '김충기','김진덕','김진선','신영옥','임진실','성현영','전강희','김보혜','방제식','이은자','이종범',
+  '고민희','유형민','전경순','황강화','고정임','이대원','권미정','김성수','가필현','송윤미','이경숙',
+  '이기성','소영균','조덕희','한세란','박현준','장원철','김정화','김정임','김하나','문순분','박영미','정승실','최정은','오선경'
+]);
+const SAFE_NOUNS = new Set([
+  '정기총회','임시총회','공동체','도림텃밭','서창텃밭','여우재','햇골텃밭','이음텃밭','해바람','전환마을',
+  '고구마','옥수수','감자전','김장왕','흙놀이','주경야독','씨앗이음','운영위','이사회','사무처','사무국',
+  '남동구','부평구','연수구','미추홀','계양구','강화군','지원센터','장관상','시장상','온라인','유튜브'
+]);
+
+let selectedMaskNames = new Set();
+
+function detectNameCandidates() {
+  const txt = document.getElementById('maskInputText').value;
+  const regex = /(?<![가-힣])([김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허노남심하주구곽성차우민류나진석][가-힣]{2})(?=[\s,.)]|회원|님|씨|$)/g;
+  const found = new Set();
+  let m;
+  while ((m = regex.exec(txt)) !== null) {
+    const word = m[1];
+    if (!PUBLIC_OFFICIALS.has(word) && !SAFE_NOUNS.has(word)) {
+      found.add(word);
+    }
+  }
+  selectedMaskNames = new Set(found);
+  const wrap = document.getElementById('maskCandidatesWrap');
+  if (!found.size) {
+    wrap.innerHTML = '<span class="text-xs text-slate-500">마스킹이 필요한 일반 회원 실명 후보가 감지되지 않았습니다(공시 임원 제외).</span>';
+  } else {
+    wrap.innerHTML = Array.from(found).map(name => `
+      <button onclick="toggleMaskCandidate('${name}')" id="cand-${name}"
+        class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-700 text-white">
+        ✓ ${name} → ${name[0]}○${name[2]}
+      </button>
+    `).join('');
+  }
+  applyCandidateMasking();
+}
+
+function toggleMaskCandidate(name) {
+  const btn = document.getElementById(`cand-${name}`);
+  if (selectedMaskNames.has(name)) {
+    selectedMaskNames.delete(name);
+    btn.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-600 line-through';
+  } else {
+    selectedMaskNames.add(name);
+    btn.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-700 text-white';
+  }
+  applyCandidateMasking();
+}
+
+function applyCandidateMasking() {
+  let out = document.getElementById('maskInputText').value;
+  selectedMaskNames.forEach(name => {
+    const masked = `${name[0]}○${name[2]}`;
+    out = out.split(name).join(masked);
+  });
+  const box = document.getElementById('maskResultBox');
+  box.classList.remove('hidden');
+  box.textContent = out;
+}
+
+// Initialize App
+window.addEventListener('DOMContentLoaded', () => {
+  renderYearTimeline();
+  renderActivities();
+  renderEduExplorer();
+  renderPeopleAndMedia();
+  initHomeCharts();
+});
+</script>
+</body>
+</html>
